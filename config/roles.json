@@ -1,0 +1,54 @@
+{
+  "roles": [
+    {
+      "name": "Autista",
+      "permissions": [
+        "read_current_user", "update_own_profile",
+        "create_viaggio", "read_own_viaggi", "read_viaggio",
+        "update_own_viaggio", "delete_own_viaggio",
+        "read_prenotazioni_viaggio", "update_stato_prenotazione",
+        "create_feedback_passeggero", "read_feedback",
+        "read_eligible_feedback", "read_my_feedback",
+        "manage_lifecycle", "read_notifications",
+        "search_viaggi", "read_my_stats",
+        "read_chat", "write_chat",
+        "read_portafoglio", "ricarica_portafoglio",
+        "download_storico"
+      ]
+    },
+    {
+      "name": "Passeggero",
+      "permissions": [
+        "read_current_user", "update_own_profile",
+        "search_viaggi", "read_viaggio",
+        "create_prenotazione", "read_own_prenotazioni", "delete_own_prenotazione",
+        "create_feedback_autista", "read_feedback",
+        "read_eligible_feedback", "read_my_feedback",
+        "join_waitlist", "read_notifications",
+        "read_my_stats",
+        "read_chat", "write_chat",
+        "read_portafoglio", "ricarica_portafoglio",
+        "download_storico"
+      ]
+    },
+    {
+      "name": "Admin",
+      "permissions": [
+        "read_all_users", "read_current_user", "update_own_profile",
+        "read_user_by_id", "update_user", "delete_user",
+        "create_viaggio", "search_viaggi", "read_viaggio",
+        "read_own_viaggi", "update_own_viaggio", "delete_own_viaggio",
+        "read_all_viaggi", "delete_any_viaggio",
+        "create_prenotazione", "read_own_prenotazioni",
+        "read_prenotazioni_viaggio", "update_stato_prenotazione", "delete_own_prenotazione",
+        "create_feedback_autista", "create_feedback_passeggero",
+        "read_feedback", "read_eligible_feedback", "read_my_feedback", "delete_feedback",
+        "manage_lifecycle", "read_notifications", "create_notifications",
+        "read_analytics", "join_waitlist",
+        "read_my_stats", "download_storico",
+        "read_chat", "write_chat",
+        "read_portafoglio", "ricarica_portafoglio"
+      ]
+    }
+  ]
+}
