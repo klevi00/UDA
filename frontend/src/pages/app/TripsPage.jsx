@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { createPrenotazione, joinWaitlist, searchViaggi } from "../../lib/api";
 import { getRole } from "../../lib/auth";
 import useAsyncAction from "../../hooks/useAsyncAction";
-import { Badge, EmptyState, Field, Section, Spinner, Stars, StatusBanner } from "../../components/UI";
+import { Badge, EmptyState, Field, Section, Spinner, StatusBanner, Stars } from "../../components/UI";
+import TripMap from "../../components/TripMap";
 
 const BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
 
 function fmtDate(dt) {
-  return new Date(dt).toLocaleString("it-IT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(dt).toLocaleString("it-IT", { weekday:"short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 function fmtDuration(min) {
   const h = Math.floor(min / 60);
@@ -19,82 +20,152 @@ export default function TripsPage() {
   const role   = getRole();
   const canAct = role === "Passeggero" || role === "Admin";
   const { loading, ok, error, run } = useAsyncAction();
-  const [filters, setFilters] = useState({ citta_partenza:"", citta_destinazione:"", data:"" });
-  const [trips,   setTrips]   = useState([]);
-  const [searched, setSearched] = useState(false);
 
-  const load = (q = {}) => run(() => searchViaggi(q)).then(d => {
-    if (d?.data) { setTrips(d.data); setSearched(true); }
-  });
+  const [filters,   setFilters]   = useState({ citta_partenza: "", citta_destinazione: "", data: "" });
+  const [trips,     setTrips]     = useState([]);
+  const [searched,  setSearched]  = useState(false);
+  const [openMaps,  setOpenMaps]  = useState(new Set());
+
+  const load = (q = {}) =>
+    run(() => searchViaggi(q)).then(d => {
+      if (d?.data) { setTrips(d.data); setSearched(true); }
+    });
 
   useEffect(() => { load(); }, []);
 
-  const book      = (id) => run(() => createPrenotazione(id), "Prenotazione inviata! Attendi conferma dall'autista.");
-  const waitlist  = (id) => run(() => joinWaitlist(id),       "Aggiunto alla lista d'attesa.");
+  const book     = (id) => run(() => createPrenotazione(id), "Prenotazione inviata! Attendi conferma dall'autista.");
+  const waitlist = (id) => run(() => joinWaitlist(id),       "Aggiunto alla lista d'attesa.");
+
+  const toggleMap = (id) =>
+    setOpenMaps(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
 
   return (
-    <Section title="Cerca viaggi" subtitle="Trova un passaggio disponibile">
+    <Section title="Cerca viaggi" subtitle="Trova un passaggio disponibile nella tua città">
       <StatusBanner ok={ok} error={error} />
 
-      {/* Filtri ──────────────────────────────────────── */}
-      <div className="grid four" style={{ marginBottom: 14 }}>
-        <Field label="Partenza">
-          <input value={filters.citta_partenza} placeholder="Es. Roma"
-            onChange={e => setFilters(p => ({ ...p, citta_partenza: e.target.value }))} />
-        </Field>
-        <Field label="Destinazione">
-          <input value={filters.citta_destinazione} placeholder="Es. Milano"
-            onChange={e => setFilters(p => ({ ...p, citta_destinazione: e.target.value }))} />
-        </Field>
-        <Field label="Data">
-          <input type="date" value={filters.data} onChange={e => setFilters(p => ({ ...p, data: e.target.value }))} />
-        </Field>
-        <button onClick={() => load(filters)} disabled={loading} style={{ alignSelf: "flex-end" }}>
-          {loading ? "Ricerca..." : "Cerca"}
+      {/* ── Filtri ──────────────────────────────────────────────────────────── */}
+      <div className="search-bar">
+        <div className="search-fields">
+          <Field label="Partenza">
+            <input
+              value={filters.citta_partenza}
+              placeholder="Es. Roma"
+              onChange={e => setFilters(p => ({ ...p, citta_partenza: e.target.value }))}
+            />
+          </Field>
+          <Field label="Destinazione">
+            <input
+              value={filters.citta_destinazione}
+              placeholder="Es. Milano"
+              onChange={e => setFilters(p => ({ ...p, citta_destinazione: e.target.value }))}
+            />
+          </Field>
+          <Field label="Data">
+            <input
+              type="date"
+              value={filters.data}
+              onChange={e => setFilters(p => ({ ...p, data: e.target.value }))}
+            />
+          </Field>
+        </div>
+        <button
+          className="search-btn"
+          onClick={() => load(filters)}
+          disabled={loading}
+        >
+          {loading ? "Ricerca…" : "🔍 Cerca"}
         </button>
       </div>
 
-      {/* Risultati ───────────────────────────────────── */}
+      {/* ── Risultati ───────────────────────────────────────────────────────── */}
       {loading && !searched && <Spinner />}
+
       {searched && trips.length === 0 && (
-        <EmptyState title="Nessun viaggio trovato" subtitle="Prova a modificare i filtri di ricerca." />
+        <EmptyState
+          title="Nessun viaggio trovato"
+          subtitle="Prova a modificare i filtri o a cercare con date diverse."
+        />
+      )}
+
+      {trips.length > 0 && (
+        <p style={{ color: "var(--muted)", fontSize: 13, margin: "0 0 14px" }}>
+          {trips.length} viaggio{trips.length !== 1 ? "i" : ""} trovato{trips.length !== 1 ? "i" : ""}
+        </p>
       )}
 
       <div className="stack">
         {trips.map(t => {
-          const posti = t.postiDisponibili ?? (t.maxPasseggeri - (t.passeggeriAccettati || 0));
-          const pieno = t.pieno || posti <= 0;
+          const posti  = t.postiDisponibili ?? (t.maxPasseggeri - (t.passeggeriAccettati || 0));
+          const pieno  = t.pieno || posti <= 0;
           const imgSrc = t.fotografia ? `${BASE}/uploads/${t.fotografia}` : null;
+          const mapOpen = openMaps.has(t.id);
 
           return (
-            <article key={t.id} className="trip-card">
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <h3 style={{ marginBottom: 6 }}>
-                  {t.cittaPartenza} → {t.cittaDestinazione}
-                </h3>
-                <div className="trip-card-meta">
-                  <span className="chip">{fmtDate(t.dataOraPartenza)}</span>
-                  <span className="chip">€{Number(t.costo).toFixed(2)}</span>
-                  <span className="chip">{fmtDuration(t.tempo)}</span>
+            <article key={t.id} className="trip-card-v2">
+              {/* ── Card header row ── */}
+              <div className="trip-card-row">
+                {/* Route */}
+                <div className="trip-route">
+                  <span className="trip-city from">{t.cittaPartenza}</span>
+                  <span className="trip-arrow">→</span>
+                  <span className="trip-city to">{t.cittaDestinazione}</span>
+                </div>
+
+                {/* Meta chips */}
+                <div className="trip-meta-row">
+                  <span className="chip">🕐 {fmtDate(t.dataOraPartenza)}</span>
+                  <span className="chip brand">€{Number(t.costo).toFixed(2)}</span>
+                  <span className="chip">⏱ {fmtDuration(t.tempo)}</span>
                   <span className={`chip ${pieno ? "full" : "free"}`}>
-                    {pieno ? "Pieno" : `${posti} ${posti !== 1 ? "posti liberi" : "posto libero"}`}
+                    {pieno ? "🔴 Pieno" : `🟢 ${posti} ${posti !== 1 ? "posti" : "posto"}`}
                   </span>
                 </div>
-                <div className="inline" style={{ marginTop: 8, gap: 10 }}>
-                  {imgSrc && <img src={imgSrc} alt="" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover" }} />}
-                  <span className="muted" style={{ fontSize: 13 }}>{t.autistaNome} {t.autistaCognome}</span>
-                  {t.mediaValutazione && Number(t.mediaValutazione) > 0 && (
-                    <Stars value={t.mediaValutazione} />
-                  )}
+
+                {/* Driver + actions */}
+                <div className="trip-footer-row">
+                  <div className="trip-driver">
+                    {imgSrc
+                      ? <img src={imgSrc} alt="" className="driver-avatar" />
+                      : <div className="driver-avatar-placeholder">{t.autistaNome?.[0]}</div>
+                    }
+                    <div>
+                      <span className="driver-name">{t.autistaNome} {t.autistaCognome}</span>
+                      {t.mediaValutazione && Number(t.mediaValutazione) > 0 && (
+                        <Stars value={t.mediaValutazione} />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="trip-actions">
+                    <button
+                      className={`sm inline ghost map-toggle-btn${mapOpen ? " active" : ""}`}
+                      onClick={() => toggleMap(t.id)}
+                      title={mapOpen ? "Chiudi mappa" : "Vedi su mappa"}
+                    >
+                      🗺️ {mapOpen ? "Chiudi" : "Mappa"}
+                    </button>
+
+                    {canAct && (
+                      !pieno
+                        ? <button className="sm inline" onClick={() => book(t.id)} disabled={loading}>
+                            Prenota
+                          </button>
+                        : <button className="sm inline ghost" onClick={() => waitlist(t.id)} disabled={loading}>
+                            Lista attesa
+                          </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {canAct && (
-                <div className="inline" style={{ flexShrink: 0 }}>
-                  {!pieno
-                    ? <button className="sm inline" onClick={() => book(t.id)} disabled={loading}>Prenota</button>
-                    : <button className="sm inline ghost" onClick={() => waitlist(t.id)} disabled={loading}>Lista attesa</button>
-                  }
+              {/* ── Map (expandable) ── */}
+              {mapOpen && (
+                <div className="trip-map-container">
+                  <TripMap from={t.cittaPartenza} to={t.cittaDestinazione} height={260} />
                 </div>
               )}
             </article>

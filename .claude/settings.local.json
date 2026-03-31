@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(for f:*)",
+      "Bash(do echo:*)",
+      "Read(//c/Users/Nagat/Desktop/UDA-main/UDA-main/**)",
+      "Bash(done)",
+      "Bash(node -e \":*)",
+      "Bash(npm install:*)",
+      "Bash(python3 -c \":*)",
+      "Bash(xargs ls:*)",
+      "Bash(psql -U postgres -d blablacar -c \"ALTER TABLE blablacar.notifications ADD COLUMN IF NOT EXISTS link VARCHAR\\(100\\) DEFAULT NULL;\")",
+      "Bash(node seed-admin.js)",
+      "Bash(npx vite:*)"
+    ]
+  }
+}

@@ -7,7 +7,7 @@ export function Section({ title, subtitle, children, actions }) {
       </div>
       <div className="card">
         {actions && (
-          <div className="inline" style={{ marginBottom: 16, justifyContent: "flex-end" }}>
+          <div className="inline" style={{ marginBottom: 20, justifyContent: "flex-end" }}>
             {actions}
           </div>
         )}
@@ -28,31 +28,15 @@ export function Field({ label, children }) {
 
 export function StatusBanner({ ok, error }) {
   if (error) return (
-    <div style={{
-      background: "var(--danger-light)",
-      border: "1px solid #FCA5A5",
-      borderRadius: "var(--radius-xs)",
-      padding: "10px 14px",
-      color: "var(--danger)",
-      fontWeight: 500,
-      fontSize: 14,
-      marginBottom: 8
-    }}>
-      ⚠️ {error}
+    <div className="status-banner-error">
+      <span style={{ fontSize: 17 }}>⚠️</span>
+      {error}
     </div>
   );
   if (ok) return (
-    <div style={{
-      background: "var(--ok-light)",
-      border: "1px solid #86EFAC",
-      borderRadius: "var(--radius-xs)",
-      padding: "10px 14px",
-      color: "#15803D",
-      fontWeight: 500,
-      fontSize: 14,
-      marginBottom: 8
-    }}>
-      ✅ {ok}
+    <div className="status-banner-ok">
+      <span style={{ fontSize: 17 }}>✅</span>
+      {ok}
     </div>
   );
   return null;
@@ -62,7 +46,7 @@ export function EmptyState({ title, subtitle }) {
   return (
     <div className="empty">
       <div className="empty-icon">📭</div>
-      <p style={{ margin: 0, fontWeight: 600, color: "var(--text)" }}>{title}</p>
+      <p style={{ margin: 0, fontWeight: 700, color: "var(--text-strong)", fontSize: 15 }}>{title}</p>
       {subtitle && <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>{subtitle}</p>}
     </div>
   );
@@ -77,7 +61,7 @@ export function Stars({ value }) {
   return (
     <span className="stars" title={`${value}/5`}>
       {"★".repeat(v)}{"☆".repeat(5 - v)}
-      <span style={{ fontSize: 11, marginLeft: 4, color: "var(--muted)" }}>
+      <span style={{ fontSize: 11, marginLeft: 5, color: "var(--muted)", fontWeight: 500 }}>
         {Number(value).toFixed(1)}
       </span>
     </span>
@@ -90,15 +74,23 @@ export function Chip({ label, type }) {
 
 export function Spinner() {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 20px", gap: 10 }}>
+    <div style={{
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "52px 20px",
+      gap: 16
+    }}>
       <div style={{
-        width: 20, height: 20,
-        border: "2.5px solid var(--line)",
+        width: 40, height: 40,
+        border: "3px solid var(--line-strong)",
         borderTopColor: "var(--brand)",
         borderRadius: "50%",
-        animation: "spin .7s linear infinite"
+        animation: "spin .8s linear infinite",
+        boxShadow: "0 0 16px rgba(34,211,238,.2)"
       }} />
-      <span style={{ color: "var(--muted)", fontSize: 14 }}>Caricamento...</span>
+      <span style={{ color: "var(--muted)", fontSize: 13, fontWeight: 500 }}>Caricamento...</span>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );

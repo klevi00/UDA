@@ -76,7 +76,7 @@ export default function MyTripsPage() {
                   <span className="chip">€{Number(t.costo).toFixed(2)}</span>
                   <span className="chip">{fmtDur(t.tempo)}</span>
                   <span className="chip">{accettati}/{max} passeggeri</span>
-                  <Badge label={STATUS_LABELS[t.statoCorsac] || t.statoCorsac} type={t.statoCorsac} />
+                  <Badge label={STATUS_LABELS[t.statoCorsa] || t.statoCorsa} type={t.statoCorsa} />
                 </div>
               </div>
               <div className="inline" style={{ flexShrink: 0, gap: 8 }}>
@@ -145,7 +145,7 @@ export default function MyTripsPage() {
                 <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>{b.email} · {b.numeroTelefono}</span>
                 <div style={{ marginTop: 4 }}><Badge label={b.stato} type={b.stato} /></div>
               </div>
-              {b.stato === "inElaborazione" && (
+              {b.stato === "In elaborazione" && (
                 <div className="inline" style={{ gap: 8 }}>
                   <button className="sm inline" disabled={loading} onClick={() =>
                     run(() => updateStatoPrenotazione(b.idViaggio, b.idPasseggero, "accettata"), "Prenotazione accettata!")

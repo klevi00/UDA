@@ -51,15 +51,15 @@ export default function BookingsPage() {
                 <span className="chip">€{Number(b.costo).toFixed(2)}</span>
                 {b.tempo && <span className="chip">{fmtDur(b.tempo)}</span>}
                 <Badge label={STATO_LABELS[b.stato] || b.stato} type={b.stato} />
-                {b.statoCorsac && b.statoCorsac !== "scheduled" && (
-                  <Badge label={b.statoCorsac} type={b.statoCorsac} />
+                {b.statoCorsa && b.statoCorsa !== "scheduled" && (
+                  <Badge label={b.statoCorsa} type={b.statoCorsa} />
                 )}
               </div>
               <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
                 Autista: <strong>{b.autistaNome} {b.autistaCognome}</strong>
                 {" · "}Prenotato il {fmtDate(b.dataOraPrenotazione)}
               </p>
-              {b.stato === "accettata" && b.statoCorsac === "completed" && (
+              {b.stato === "accettata" && b.statoCorsa === "completed" && (
                 <p className="success" style={{ fontSize: 12, marginTop: 4 }}>
                   Viaggio completato — puoi lasciare un feedback all'autista!
                 </p>
