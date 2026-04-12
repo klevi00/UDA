@@ -57,17 +57,20 @@ exports.getMyStats = async (req, res) => {
 
             // Città visitate (top 10)
             const cv = await pool.query(`
-                SELECT INITCAP(LOWER(v.citta_partenza)) AS citta, COUNT(*)::int AS volte
-                FROM blablacar.prenotazioni p
-                JOIN blablacar.viaggi v ON p.id_viaggio = v.id
-                WHERE p.id_passeggero = $1 AND p.stato = 'accettata'
-                GROUP BY LOWER(v.citta_partenza)
-                UNION ALL
-                SELECT INITCAP(LOWER(v.citta_destinazione)) AS citta, COUNT(*)::int AS volte
-                FROM blablacar.prenotazioni p
-                JOIN blablacar.viaggi v ON p.id_viaggio = v.id
-                WHERE p.id_passeggero = $1 AND p.stato = 'accettata'
-                GROUP BY LOWER(v.citta_destinazione)
+                SELECT citta, SUM(volte)::int AS volte FROM (
+                    SELECT INITCAP(LOWER(v.citta_partenza)) AS citta, COUNT(*)::int AS volte
+                    FROM blablacar.prenotazioni p
+                    JOIN blablacar.viaggi v ON p.id_viaggio = v.id
+                    WHERE p.id_passeggero = $1 AND p.stato = 'accettata'
+                    GROUP BY LOWER(v.citta_partenza)
+                    UNION ALL
+                    SELECT INITCAP(LOWER(v.citta_destinazione)) AS citta, COUNT(*)::int AS volte
+                    FROM blablacar.prenotazioni p
+                    JOIN blablacar.viaggi v ON p.id_viaggio = v.id
+                    WHERE p.id_passeggero = $1 AND p.stato = 'accettata'
+                    GROUP BY LOWER(v.citta_destinazione)
+                ) sub
+                GROUP BY citta
                 ORDER BY volte DESC LIMIT 10`, [user.id]);
 
             // Rating medio ricevuto
@@ -98,13 +101,16 @@ exports.getMyStats = async (req, res) => {
                 FROM blablacar.viaggi WHERE id_autista = $1`, [user.id]);
 
             const cv = await pool.query(`
-                SELECT INITCAP(LOWER(citta_partenza)) AS citta, COUNT(*)::int AS volte
-                FROM blablacar.viaggi WHERE id_autista = $1
-                GROUP BY LOWER(citta_partenza)
-                UNION ALL
-                SELECT INITCAP(LOWER(citta_destinazione)) AS citta, COUNT(*)::int AS volte
-                FROM blablacar.viaggi WHERE id_autista = $1
-                GROUP BY LOWER(citta_destinazione)
+                SELECT citta, SUM(volte)::int AS volte FROM (
+                    SELECT INITCAP(LOWER(citta_partenza)) AS citta, COUNT(*)::int AS volte
+                    FROM blablacar.viaggi WHERE id_autista = $1
+                    GROUP BY LOWER(citta_partenza)
+                    UNION ALL
+                    SELECT INITCAP(LOWER(citta_destinazione)) AS citta, COUNT(*)::int AS volte
+                    FROM blablacar.viaggi WHERE id_autista = $1
+                    GROUP BY LOWER(citta_destinazione)
+                ) sub
+                GROUP BY citta
                 ORDER BY volte DESC LIMIT 10`, [user.id]);
 
             const ar = await pool.query(
@@ -197,7 +203,7 @@ exports.getStoricoPDF = async (req, res) => {
         // Header tabella
         const COL = { rotta: 50, data: 230, costo: 340, extra: 410, stato: 470 };
         doc.fontSize(9).fillColor("#6B46FF");
-        doc.text("ROTTA",       COL.rotta, doc.y, { width: 175, continued: false });
+        doc.text("PARTENZA -> ARRIVO", COL.rotta, doc.y, { width: 175, continued: false });
         const hY = doc.y - doc.currentLineHeight();
         doc.text("DATA",        COL.data,  hY, { width: 100 });
         doc.text("COSTO",       COL.costo, hY, { width: 65 });
@@ -207,10 +213,15 @@ exports.getStoricoPDF = async (req, res) => {
         doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor("#E0E0E0").stroke();
         doc.moveDown(0.2);
 
+        function ucFirst(str) {
+            if (!str) return str;
+            return str[0].toUpperCase() + str.slice(1);
+        }
+
         // Righe
         viaggi.forEach((v, i) => {
             if (doc.y > 720) { doc.addPage(); }
-            const rotta  = `${v.citta_partenza} → ${v.citta_destinazione}`;
+            const rotta  = `${ucFirst(v.citta_partenza)} -> ${ucFirst(v.citta_destinazione)}`;
             const data   = new Date(v.data_ora_partenza).toLocaleDateString("it-IT");
             const costo  = `€${Number(v.costo).toFixed(2)}`;
             const min    = `${v.tempo} min`;
