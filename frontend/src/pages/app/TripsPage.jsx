@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createPrenotazione, joinWaitlist, searchViaggi } from "../../lib/api";
+import { createPrenotazione, getMyPrenotazioni, joinWaitlist, searchViaggi } from "../../lib/api";
 import { getRole } from "../../lib/auth";
 import useAsyncAction from "../../hooks/useAsyncAction";
 import { Badge, EmptyState, Field, Section, Spinner, StatusBanner, Stars } from "../../components/UI";
@@ -32,10 +32,20 @@ export default function TripsPage() {
       if (d?.data) { setTrips(d.data); setSearched(true); }
     });
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    if (canAct) {
+      getMyPrenotazioni().then(r => {
+        if (r?.data) {
+          const ids = new Set(r.data.filter(b => b.stato !== "rifiutata").map(b => b.idViaggio));
+          setBookedIds(ids);
+        }
+      }).catch(() => {});
+    }
+  }, []);
 
   const book = (id) =>
-    run(() => createPrenotazione(id), "Prenotazione inviata! Attendi conferma dall'autista.")
+    run(() => createPrenotazione(id), r => r.message)
       .then(r => { if (r) setBookedIds(prev => new Set(prev).add(id)); });
   const waitlist = (id) => run(() => joinWaitlist(id),       "Aggiunto alla lista d'attesa.");
 

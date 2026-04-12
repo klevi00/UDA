@@ -19,7 +19,10 @@ app.use(helmet());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 500, standardHeaders: true, legacyHeaders: false }));
 
 // Serve foto profilo autisti
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/uploads", (_req, res, next) => {
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    next();
+}, express.static(path.join(__dirname, "uploads")));
 
 // ── Routes ──────────────────────────────────────────────────────────────────
 app.use("/login",          require("./routes/login"));

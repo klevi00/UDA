@@ -10,7 +10,8 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
     numero_telefono: "", casa_automobilistica: "", modello: "",
-    targa: "", anno_immatricolazione: "", fotografia: null
+    targa: "", anno_immatricolazione: "", fotografia: null,
+    accettazione_automatica: false
   });
 
   const BASE   = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
@@ -19,7 +20,11 @@ export default function ProfilePage() {
   const load = () => run(() => getCurrentUser(role)).then(res => {
     if (res?.data) {
       setProfile(res.data);
-      setForm(p => ({ ...p, numero_telefono: res.data.numeroTelefono || "" }));
+      setForm(p => ({
+        ...p,
+        numero_telefono: res.data.numeroTelefono || "",
+        accettazione_automatica: res.data.accettazioneAutomatica ?? false
+      }));
     }
   });
 
@@ -48,7 +53,10 @@ export default function ProfilePage() {
   const save = () => run(async () => {
     if (role === "Autista") {
       const fd = new FormData();
-      Object.entries(form).forEach(([k,v]) => { if (v !== null && v !== "") fd.append(k, v); });
+      Object.entries(form).forEach(([k,v]) => {
+        if (k === "accettazione_automatica") { fd.append(k, v); return; }
+        if (v !== null && v !== "") fd.append(k, v);
+      });
       return updateMyProfile(role, fd, true);
     }
     return updateMyProfile(role, { numero_telefono: form.numero_telefono });
@@ -138,6 +146,18 @@ export default function ProfilePage() {
                   placeholder={profile?.annoImmatricolazione || "Es. 2020"}
                   onChange={e => setForm(p => ({ ...p, anno_immatricolazione: e.target.value }))}
                 />
+              </Field>
+              <Field label="Accettazione automatica">
+                <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", paddingTop: 6 }}>
+                  <input
+                    type="checkbox"
+                    checked={form.accettazione_automatica}
+                    onChange={e => setForm(p => ({ ...p, accettazione_automatica: e.target.checked }))}
+                  />
+                  <span style={{ fontSize: 13 }}>
+                    Accetta le prenotazioni automaticamente
+                  </span>
+                </label>
               </Field>
               <Field label="Foto profilo">
                 <input

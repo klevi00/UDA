@@ -12,7 +12,7 @@ export default function useAsyncAction() {
     try {
       const data = await fn();
       if (data?.status === false) throw new Error(data?.message || "Operazione fallita");
-      if (successMsg) setOk(successMsg);
+      if (successMsg) setOk(typeof successMsg === "function" ? successMsg(data) : successMsg);
       return data;
     } catch (err) {
       setError(err?.response?.data?.message || err.message || "Errore");

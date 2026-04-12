@@ -11,7 +11,8 @@
       "Bash(xargs ls:*)",
       "Bash(psql -U postgres -d blablacar -c \"ALTER TABLE blablacar.notifications ADD COLUMN IF NOT EXISTS link VARCHAR\\(100\\) DEFAULT NULL;\")",
       "Bash(node seed-admin.js)",
-      "Bash(npx vite:*)"
+      "Bash(npx vite:*)",
+      "Bash(ls c:/Users/Nagat/Documents/GitHub/UDA/*.js)"
     ]
   }
 }
