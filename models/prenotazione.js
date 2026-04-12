@@ -10,7 +10,7 @@ class Prenotazione {
         this.dataOraPartenza      = d.data_ora_partenza || null;
         this.costo                = d.costo || null;
         this.tempo                = d.tempo || null;
-        this.statoCorsac          = d.stato_corsa || null;
+        this.statoCorsa           = d.stato_corsa || null;
         this.autistaNome          = d.autista_nome || null;
         this.autistaCognome       = d.autista_cognome || null;
         this.idAutista            = d.id_autista || null;
@@ -26,7 +26,7 @@ class Prenotazione {
             dataOraPrenotazione: this.dataOraPrenotazione, stato: this.stato,
             cittaPartenza: this.cittaPartenza, cittaDestinazione: this.cittaDestinazione,
             dataOraPartenza: this.dataOraPartenza, costo: this.costo, tempo: this.tempo,
-            statoCorsac: this.statoCorsac, autistaNome: this.autistaNome, autistaCognome: this.autistaCognome,
+            statoCorsa: this.statoCorsa, autistaNome: this.autistaNome, autistaCognome: this.autistaCognome,
             idAutista: this.idAutista, nome: this.nome, cognome: this.cognome,
             numeroTelefono: this.numeroTelefono, email: this.email
         };

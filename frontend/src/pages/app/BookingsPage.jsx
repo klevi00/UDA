@@ -8,7 +8,8 @@ function fmtDate(dt) {
 }
 function fmtDur(min) { const h=Math.floor(min/60),m=min%60; return h>0?`${h}h${m>0?` ${m}min`:""}` : `${m}min`; }
 
-const STATO_LABELS = { accettata:"Accettata", rifiutata:"Rifiutata", inElaborazione:"In attesa" };
+const STATO_LABELS       = { accettata:"Accettata", rifiutata:"Rifiutata", inElaborazione:"In attesa" };
+const STATO_CORSA_LABELS = { scheduled:"Programmato", boarding:"In imbarco", started:"In corso", completed:"Completato", cancelled:"Cancellato" };
 
 export default function BookingsPage() {
   const { loading, ok, error, run } = useAsyncAction();
@@ -52,7 +53,7 @@ export default function BookingsPage() {
                 {b.tempo && <span className="chip">{fmtDur(b.tempo)}</span>}
                 <Badge label={STATO_LABELS[b.stato] || b.stato} type={b.stato} />
                 {b.statoCorsa && b.statoCorsa !== "scheduled" && (
-                  <Badge label={b.statoCorsa} type={b.statoCorsa} />
+                  <Badge label={STATO_CORSA_LABELS[b.statoCorsa] || b.statoCorsa} type={b.statoCorsa} />
                 )}
               </div>
               <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>

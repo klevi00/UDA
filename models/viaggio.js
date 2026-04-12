@@ -9,7 +9,7 @@ class Viaggio {
         this.idAutista          = d.id_autista || null;
         this.maxPasseggeri      = d.max_passeggeri || 4;
         this.pieno              = d.pieno || false;
-        this.statoCorsac        = d.stato_corsa || 'scheduled';
+        this.statoCorsa         = d.stato_corsa || 'scheduled';
         // campi join
         this.autistaNome        = d.autista_nome || null;
         this.autistaCognome     = d.autista_cognome || null;
@@ -25,7 +25,7 @@ class Viaggio {
             id: this.id, cittaPartenza: this.cittaPartenza, cittaDestinazione: this.cittaDestinazione,
             dataOraPartenza: this.dataOraPartenza, costo: this.costo, tempo: this.tempo,
             idAutista: this.idAutista, maxPasseggeri: this.maxPasseggeri,
-            pieno: this.pieno, statoCorsac: this.statoCorsac,
+            pieno: this.pieno, statoCorsa: this.statoCorsa,
             autistaNome: this.autistaNome, autistaCognome: this.autistaCognome,
             autistaTelefono: this.autistaTelefono, fotografia: this.fotografia,
             mediaValutazione: this.mediaValutazione, numeroRecensioni: this.numeroRecensioni,
