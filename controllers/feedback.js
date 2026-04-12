@@ -1,6 +1,7 @@
 const pool          = require("../db");
 const ResponseClass = require("../response");
 const Feedback      = require("../models/feedback");
+const { pushNotification } = require("./notifications");
 
 // ── Feedback autista (da passeggero) ────────────────────────────────────────
 exports.createFeedbackAutista = async (req, res) => {
@@ -34,6 +35,7 @@ exports.createFeedbackAutista = async (req, res) => {
         await pool.query(
             "INSERT INTO blablacar.feedback_autista (id_autista,id_passeggero,valutazione,giudizio) VALUES ($1,$2,$3,$4)",
             [id_autista, idPasseggero, valutazione, giudizio]);
+        await pushNotification(pool, id_autista, "Autista", "Nuovo feedback ricevuto", `Hai ricevuto una valutazione di ${valutazione}/5`, "/app/feedback");
         r.status = true; r.code = 201; r.message = "Feedback salvato";
         res.status(201).json(r);
     } catch (err) { r.message = err.message; res.status(500).json(r); }
@@ -69,6 +71,7 @@ exports.createFeedbackPasseggero = async (req, res) => {
         await pool.query(
             "INSERT INTO blablacar.feedback_passeggero (id_autista,id_passeggero,valutazione,giudizio) VALUES ($1,$2,$3,$4)",
             [idAutista, id_passeggero, valutazione, giudizio]);
+        await pushNotification(pool, id_passeggero, "Passeggero", "Nuovo feedback ricevuto", `Hai ricevuto una valutazione di ${valutazione}/5`, "/app/feedback");
         r.status = true; r.code = 201; r.message = "Feedback salvato";
         res.status(201).json(r);
     } catch (err) { r.message = err.message; res.status(500).json(r); }
