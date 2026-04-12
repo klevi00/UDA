@@ -12,12 +12,14 @@ async function geocode(city) {
   try {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/search?` +
-      `q=${encodeURIComponent(city + ", Italia")}&format=json&limit=1&countrycodes=it`,
+      `city=${encodeURIComponent(city.trim())}&country=Italy&format=json&limit=5&countrycodes=it`,
       { headers: { "Accept-Language": "it" } }
     );
     const data = await res.json();
     if (data.length > 0) {
-      const coord = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+      // Preferisce risultati classificati come città/comune, altrimenti usa il primo
+      const best = data.find(r => ["city","town","village","municipality","administrative"].includes(r.type)) || data[0];
+      const coord = [parseFloat(best.lat), parseFloat(best.lon)];
       GEO_CACHE[key] = coord;
       return coord;
     }

@@ -145,7 +145,7 @@ export default function MyTripsPage() {
                 <span className="muted" style={{ marginLeft: 8, fontSize: 12 }}>{b.email} · {b.numeroTelefono}</span>
                 <div style={{ marginTop: 4 }}><Badge label={b.stato} type={b.stato} /></div>
               </div>
-              {b.stato === "In elaborazione" && (
+              {b.stato === "inElaborazione" && (
                 <div className="inline" style={{ gap: 8 }}>
                   <button className="sm inline" disabled={loading} onClick={() =>
                     run(() => updateStatoPrenotazione(b.idViaggio, b.idPasseggero, "accettata"), "Prenotazione accettata!")

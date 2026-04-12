@@ -25,6 +25,7 @@ export default function TripsPage() {
   const [trips,     setTrips]     = useState([]);
   const [searched,  setSearched]  = useState(false);
   const [openMaps,  setOpenMaps]  = useState(new Set());
+  const [bookedIds, setBookedIds] = useState(new Set());
 
   const load = (q = {}) =>
     run(() => searchViaggi(q)).then(d => {
@@ -33,7 +34,9 @@ export default function TripsPage() {
 
   useEffect(() => { load(); }, []);
 
-  const book     = (id) => run(() => createPrenotazione(id), "Prenotazione inviata! Attendi conferma dall'autista.");
+  const book = (id) =>
+    run(() => createPrenotazione(id), "Prenotazione inviata! Attendi conferma dall'autista.")
+      .then(r => { if (r) setBookedIds(prev => new Set(prev).add(id)); });
   const waitlist = (id) => run(() => joinWaitlist(id),       "Aggiunto alla lista d'attesa.");
 
   const toggleMap = (id) =>
@@ -150,13 +153,17 @@ export default function TripsPage() {
                     </button>
 
                     {canAct && (
-                      !pieno
-                        ? <button className="sm inline" onClick={() => book(t.id)} disabled={loading}>
-                            Prenota
+                      bookedIds.has(t.id)
+                        ? <button className="sm inline" disabled style={{ opacity: 0.6, cursor: "default" }}>
+                            ✓ Prenotato
                           </button>
-                        : <button className="sm inline ghost" onClick={() => waitlist(t.id)} disabled={loading}>
-                            Lista attesa
-                          </button>
+                        : !pieno
+                          ? <button className="sm inline" onClick={() => book(t.id)} disabled={loading}>
+                              Prenota
+                            </button>
+                          : <button className="sm inline ghost" onClick={() => waitlist(t.id)} disabled={loading}>
+                              Lista attesa
+                            </button>
                     )}
                   </div>
                 </div>
